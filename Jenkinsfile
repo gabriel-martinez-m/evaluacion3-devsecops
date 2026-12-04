@@ -27,14 +27,11 @@ pipeline {
         stage('Security Test (OWASP ZAP)') {
             steps {
                 sh '''
-                docker rm -f zap-scanner || true
-                docker run --name zap-scanner --network devsecops-net \
+                docker run --rm --network devsecops-net \
+                  -v /home/kali/zap-report:/zap/wrk/:rw \
                   ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
                   -t "http://$APP_CONTAINER:5000/?input=test" \
-                  -r zap_report.html || true
-                mkdir -p zap-report
-                docker cp zap-scanner:/zap/wrk/zap_report.html ./zap-report/zap_report.html || true
-                docker rm -f zap-scanner || true
+                  -r zap_report_mitigado.html || true
                 '''
             }
         }

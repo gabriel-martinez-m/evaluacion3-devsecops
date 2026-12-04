@@ -1,11 +1,20 @@
 from flask import Flask, request
+from markupsafe import escape
 
 app = Flask(__name__)
 
+@app.after_request
+def add_security_headers(response):
+    response.headers["Content-Security-Policy"] = "default-src 'self'"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
 @app.route('/')
 def index():
-    # VULNERABILIDAD: La entrada del usuario se inserta directamente en la respuesta HTML sin escapado (XSS)
-    user_input = request.args.get('input', '')
+    # MITIGACION XSS: Se escapa la entrada del usuario con markupsafe.escape
+    user_input = escape(request.args.get('input', ''))
     return f'<h1>{user_input}</h1>'
 
 if __name__ == "__main__":
